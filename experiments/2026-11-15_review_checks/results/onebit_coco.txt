@@ -1,0 +1,2 @@
+COCO 1bit quantile 90675 52254 57.63
+COCO 1bit uniform 90238 51622 57.21

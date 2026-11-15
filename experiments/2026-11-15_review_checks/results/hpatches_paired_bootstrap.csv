@@ -1,0 +1,17 @@
+a,b,diff_pooled,ci_low,ci_high,diff_correct,correct_ci_low,correct_ci_high
+scalar 2bit quantile L2 16B,scalar 2bit uniform L2 16B,5.17,4.69,5.67,28609,26971,30293
+scalar 2bit learned thr L2 16B,scalar 2bit quantile L2 16B,-0.08,-0.19,0.04,-769,-1072,-440
+scalar 3bit quantile L2 24B,scalar 3bit quantile L1 24B,0.95,0.82,1.09,2112,1834,2393
+scalar 3bit quantile recon 24B,scalar 3bit quantile L1 24B,1.04,0.88,1.22,2757,2445,3064
+scalar 4bit percentile L2 32B,float 256B,-0.34,-0.44,-0.25,-2294,-2544,-2064
+PCA32 4bit quantile recon 16B,scalar 2bit quantile L2 16B,1.51,1.22,1.8,8363,7598,9126
+GFR32 4bit quantile recon 16B,PCA32 4bit quantile recon 16B,0.02,-0.06,0.09,147,-56,342
+PQ pca-rot M16 16B,PCA32 4bit quantile recon 16B,0.21,0.06,0.36,699,234,1191
+PQ pca-rot M16 16B,PQ no-rot M16 16B,2.11,1.89,2.33,10981,10187,11826
+learned thr only 32D 4bit L2 16B,PCA32 4bit quantile L2 16B,1.66,1.38,1.94,4586,3999,5202
+learned proj 32D 4bit L2 16B,PCA32 4bit quantile L2 16B,0.73,0.53,0.94,4491,3769,5269
+learned thr only 32D 4bit L2 16B,PCA32 4bit percentile L2 16B,0.26,0.1,0.42,620,117,1136
+learned thr only 32D 4bit recon 16B,PCA32 4bit quantile recon 16B,-0.07,-0.18,0.03,-358,-601,-96
+learned proj 32D 4bit recon 16B,PCA32 4bit quantile recon 16B,-0.94,-1.16,-0.72,-2735,-3322,-2198
+learned proj 32D 4bit L2 16B,PCA32 4bit quantile recon 16B,-1.09,-1.38,-0.8,-765,-1432,-136
+learned thr only 32D 4bit L2 16B,PCA32 4bit quantile recon 16B,-0.16,-0.33,0.01,-670,-1101,-225

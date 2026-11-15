@@ -1,0 +1,41 @@
+check,config,mutual,correct,tie_rows,precision
+calib,scalar 2bit quantile L2|first_1/16,277977,160002,,57.56
+calib,scalar 4bit percentile L2|first_1/16,289470,174316,,60.22
+calib,PCA32 4bit quantile recon|first_1/16,285174,168456,,59.07
+calib,scalar 2bit quantile L2|first_1/4,277927,160193,,57.64
+calib,scalar 4bit percentile L2|first_1/4,289571,174388,,60.22
+calib,PCA32 4bit quantile recon|first_1/4,285349,168568,,59.07
+calib,scalar 2bit quantile L2|first_half,278193,160169,,57.57
+calib,scalar 4bit percentile L2|first_half,289505,174433,,60.25
+calib,PCA32 4bit quantile recon|first_half,285248,168232,,58.98
+calib,scalar 2bit quantile L2|second_half,278070,160092,,57.57
+calib,scalar 4bit percentile L2|second_half,289585,174449,,60.24
+calib,PCA32 4bit quantile recon|second_half,285392,168456,,59.03
+calib,scalar 2bit quantile L2|all,278126,160167,,57.59
+calib,scalar 4bit percentile L2|all,289476,174401,,60.25
+calib,PCA32 4bit quantile recon|all,285168,168530,,59.1
+1bit,scalar 1bit quantile hamming,254023,123688,,48.69
+1bit,scalar 1bit quantile recon,250884,120838,,48.16
+1bit,scalar 1bit uniform hamming,252061,122552,,48.62
+1bit,scalar 1bit uniform recon,248586,119785,,48.19
+tie,quantile 4lv L1|order0,279191,156904,9.06,56.2
+tie,quantile 4lv L1|perm1,279472,156525,,56.01
+tie,quantile 4lv L1|perm2,279541,156440,,55.96
+tie,quantile 4lv L2|order0,278126,160167,4.59,57.59
+tie,quantile 4lv L2|perm1,278317,160000,,57.49
+tie,quantile 4lv L2|perm2,278270,159888,,57.46
+tie,quantile 8lv L1|order0,286966,167895,4.57,58.51
+tie,quantile 8lv L1|perm1,287071,167672,,58.41
+tie,quantile 8lv L1|perm2,287085,167707,,58.42
+tie,quantile 8lv L2|order0,285928,170007,1.06,59.46
+tie,quantile 8lv L2|perm1,285938,169956,,59.44
+tie,quantile 8lv L2|perm2,286004,169951,,59.42
+tie,uniform 4lv L1|order0,250863,130781,18.15,52.13
+tie,uniform 4lv L1|perm1,251345,129735,,51.62
+tie,uniform 4lv L1|perm2,251210,129845,,51.69
+tie,uniform 4lv L2|order0,250968,131558,17.11,52.42
+tie,uniform 4lv L2|perm1,251366,130476,,51.91
+tie,uniform 4lv L2|perm2,251247,130580,,51.97
+tie,quantile 2lv L1|order0,254023,123688,20.89,48.69
+tie,quantile 2lv L1|perm1,254943,122504,,48.05
+tie,quantile 2lv L1|perm2,255167,122506,,48.01
