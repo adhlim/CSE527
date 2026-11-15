@@ -10,7 +10,7 @@
 \maketitle
 
 \begin{abstract}
-Learned local descriptors are stored as floating-point vectors, which makes large maps expensive to store. We study how far a descriptor can be compressed \emph{after} the network is trained, using only a small calibration set and no retraining. With XFeat (64-D, 256 bytes) frozen, we compare, under one protocol, scalar quantization (six calibration strategies, five bit-widths, three distances), dimensionality reduction (PCA and Gram--Schmidt Feature Reduction), product quantization, and thresholds and projections learned with a differentiable thermometer code. Three results stand out. At 4 bits per dimension (32 bytes, $8\times$ smaller) every training-free family stays within about 0.7 points of float precision. Below that budget, accuracy depends on the calibration rule and on whether correlation between dimensions is used, and the best choice differs between XFeat and SIFT. Learned thresholds do not improve on quantile calibration, and a learned projection wins on the training distribution but loses on HPatches. Against an equally optimized float matcher, compact codes are only 1.0--2.1$\times$ faster, so the clear benefit is memory. All numbers are validation results; a pre-registered held-out evaluation is specified.
+Learned local descriptors are stored as floating-point vectors, which makes large maps expensive to store. We study how far a descriptor can be compressed \emph{after} the network is trained, using only a small calibration set and no retraining. With XFeat (64-D, 256 bytes) frozen, we compare, under one protocol, scalar quantization (six calibration strategies, five bit-widths, three distances), dimensionality reduction (PCA and Gram--Schmidt Feature Reduction), product quantization, and thresholds and projections learned with a differentiable thermometer code. Three results stand out. At 4 bits per dimension (32 bytes, $8\times$ smaller) every training-free family stays within about 0.7 points of float precision. Below that budget, accuracy depends on the calibration rule and on whether correlation between dimensions is used, and the best choice differs between XFeat and SIFT. Learned thresholds do not improve on quantile calibration, and a learned projection wins on the training distribution but not elsewhere. Against an equally optimized float matcher, compact codes are only 1.0--2.1$\times$ faster, so the clear benefit is memory. A pre-registered held-out run on MegaDepth-1500 (15 configurations, 10 predictions, all of which held) gives the same picture for relative pose: a 32-byte code loses 0.6 points of AUC@10, and at 16 bytes PCA followed by 4-bit quantization loses 1.4 points where 2-bit quantization loses 5.3.
 \end{abstract}
 \begin{IEEEkeywords}
 Local features, descriptor compression, quantization, calibration, image matching.
@@ -21,7 +21,7 @@ Local feature matching underlies SLAM, structure-from-motion and visual localiza
 
 This report is such a comparison. We do not propose a new method. We ask four questions: (i) which design choice matters at which bit-width; (ii) at equal bytes, is it better to cut bits, cut dimensions, or use vector quantization; (iii) does learning the quantizer beat calibrating it; and (iv) do the conclusions carry over to another descriptor.
 
-Our contributions are: a 90-configuration study of calibration, bit-width and distance for XFeat with a decomposition of where accuracy is lost; an equal-byte comparison of scalar quantization, PCA/GFR and product quantization; a differentiable thermometer code (a relaxed XOR) used to learn thresholds and projections, with an analysis of when learning fails; and memory/speed measurements against a fair float baseline, a repetition on SIFT~\cite{sift}, and a pre-registered protocol for a held-out test.
+Our contributions are: a 90-configuration study of calibration, bit-width and distance for XFeat with a decomposition of where accuracy is lost; an equal-byte comparison of scalar quantization, PCA/GFR and product quantization; a differentiable thermometer code (a relaxed XOR) used to learn thresholds and projections, with an analysis of when learning fails; and memory/speed measurements against a fair float baseline, a repetition on SIFT~\cite{sift}, and a pre-registered held-out evaluation of relative pose on MegaDepth-1500.
 
 \section{Related Work}
 \subsection{Descriptor Compression}
@@ -125,28 +125,62 @@ Question & XFeat & SIFT\\
 \midrule
 Loss at 8 bit & none (60.58 vs.\ 60.59) & none (61.08 vs.\ 61.07)\\
 Spread between calibrations at 2 bit & 8.8 points & 7.2 points\\
-Best calibration, 2 bit & quantile & Lloyd--Max, percentile (quantile is worst)\\
-Distance order & L2 $\approx$ cosine $>$ L1 & L1 $>$ L2 $>$ cosine\\
+Best calibration, 2 bit & quantile & Lloyd--Max, percentile (quantile is worst with L1)\\
+Distance order & L2 $\approx$ cosine $>$ L1 & L1 $>$ L2 $>$ cosine (not for quantile)\\
 Cut dimensions or bits (same bytes) & PCA + 4 bit (59.10 vs.\ 57.59) & 2 bit (63.65 vs.\ 61.41)\\
 \bottomrule
 \end{tabular}
 \end{table}
-We repeated the study with OpenCV SIFT~\cite{sift} on the same images and homographies (158,176 calibration descriptors). SIFT values are non-negative and skewed, with 17\% exact zeros. Table~\ref{tab:sift} summarizes the outcome. What transfers: 8 bits cost nothing, and calibration matters most at low bit-widths. What does not: quantile thresholds collapse onto repeated values and are the worst per-dimension choice at 2 bits; L1 is the better distance, also for float SIFT (66.2 vs.\ 62.3 with L2 on a quarter of the pairs), in line with the known benefit of non-Euclidean comparison for SIFT~\cite{rootsift}; and keeping all 128 dimensions at 2 bits beats PCA to 64-D at 4 bits.
+We repeated the study with OpenCV SIFT~\cite{sift} on the same images and homographies (158,176 calibration descriptors). SIFT values are non-negative and skewed, with 17\% exact zeros. Table~\ref{tab:sift} summarizes the outcome. What transfers: 8 bits cost nothing, and calibration matters most at low bit-widths. What does not: quantile thresholds collapse onto repeated values and, with the L1 distance, are the worst per-dimension choice at 2 bits; L1 is the better distance for uniform, percentile and Lloyd--Max thresholds (for quantile thresholds L2 is slightly ahead), and also for float SIFT (66.2 vs.\ 62.3 with L2 on a quarter of the pairs), in line with the known benefit of non-Euclidean comparison for SIFT~\cite{rootsift}; and keeping all 128 dimensions at 2 bits beats PCA to 64-D at 4 bits.
 
 Precision must be read with care here. The highest SIFT precision (67.55, Lloyd--Max, 2 bit, index-L1) comes with 11\% fewer mutual matches and 1.6\% fewer correct matches than float, while quantile at 2 bits has the lowest precision but 4\% more correct matches than float. For XFeat at 2 bits, precision and the number of correct matches rank the six calibrations identically.
 
 \subsection{Held-out Evaluation}
-MegaDepth-1500~\cite{megadepth,loftr} has not been used in this project. Fifteen configurations and ten directional predictions (e.g.\ ``at 16 bytes, PCA 32-D$\times$4 bit beats 64-D$\times$2 bit'') are fixed in a pre-registration file together with checksums of all thresholds, projections and codebooks; the list is run once and every outcome is reported. \pending{pose AUC@5/10/20 for the 15 configurations and the outcome of the ten predictions.}
+MegaDepth-1500~\cite{megadepth,loftr} was not used anywhere above. Fifteen configurations and ten predictions with numeric margins were fixed in a pre-registration file, together with checksums of all thresholds, projections and codebooks, and committed before the run; nothing was fitted on MegaDepth and nothing was changed afterwards. Only the float baseline was run beforehand, as a pipeline check: under XFeat's protocol (setting B: image sizes of the benchmark file, 4096 keypoints) it gives AUC@5/10/20 of 42.7 / 56.5 / 67.8, against 42.6 / 56.4 / 67.7 reported in~\cite{xfeat}. The registered primary setting A uses the resolution and keypoint budget of the calibration data (longest side 640, 1000 keypoints). Poses are estimated with PoseLib (2.5\,px threshold) and averaged over five RANSAC seeds; the standard deviation of AUC@10 over seeds is 0.1--0.6.
+
+\begin{table}[t]
+\caption{Held-out relative pose on MegaDepth-1500 (1500 pairs, mean of 5 seeds). AUC of the pose error in setting A, and AUC@10 in setting B. 3-bit and 2-bit codes are 64-D; ``thr.'' = thresholds.}
+\label{tab:mega}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Setting A} & B\\
+Configuration & Bytes & @5 & @10 & @20 & @10\\
+\midrule
+Float, cosine & 256 & 25.90 & 40.78 & 55.71 & 56.52\\
+int8, dot product & 64 & 25.88 & 40.77 & 55.83 & 56.45\\
+PCA 32-D float & 128 & 25.21 & 40.15 & 55.34 & 55.70\\
+4 bit, percentile, index-L2 & 32 & 25.43 & 40.16 & 55.20 & 56.14\\
+\midrule
+3 bit, quantile, index-L1 & 24 & 23.74 & 37.98 & 52.83 & 53.01\\
+3 bit, quantile, index-L2 & 24 & 24.22 & 38.57 & 53.50 & 53.79\\
+3 bit, quantile, recon.\ cosine & 24 & 24.54 & 39.16 & 54.28 & 54.45\\
+PCA 48-D $\times$ 4 bit & 24 & 24.62 & 39.60 & 54.65 & 55.77\\
+\midrule
+2 bit, uniform thr. & 16 & 15.74 & 28.16 & 43.72 & 43.10\\
+2 bit, quantile thr. & 16 & 21.84 & 35.51 & 50.60 & 51.21\\
+2 bit, learned thr. & 16 & 21.82 & 35.61 & 50.74 & 50.65\\
+PCA 32-D $\times$ 4 bit & 16 & 24.64 & 39.35 & 54.49 & 54.65\\
+GFR 32-D $\times$ 4 bit & 16 & 24.68 & 39.25 & 54.24 & 54.79\\
+PQ, PCA rotation & 16 & 24.68 & 38.78 & 53.85 & 54.57\\
+Learned projection $\times$ 4 bit & 16 & 24.67 & 39.23 & 54.06 & 54.32\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:mega} gives the results. All ten predictions hold by their registered criteria in setting A, and the same inequalities hold in setting B. The effects seen in validation are larger in pose accuracy. At 16 bytes, PCA to 32-D with 4 bits is 3.8 points of AUC@10 above 2-bit scalar quantization (1.4 below float), and uniform thresholds at 2 bits lose 7.4 points against quantile thresholds. The 32-byte code is 0.6 points below float and equals 32-D float PCA at a quarter of its size. With the same 3-bit codes, index-L2 and reconstructed cosine are 0.6 and 1.2 points above index-L1. Learned and quantile thresholds differ by 0.1, GFR and PCA by 0.1, and PQ is 0.6 below PCA + scalar.
+
+Two predictions were confirmed only in sign. The learned projection is 0.12 below PCA and 32-D float PCA is 0.01 below the 32-byte scalar code, both smaller than the seed-to-seed deviation, so they should be read as ties. In particular, the 1.1-point deficit of the learned projection on HPatches does not reappear on MegaDepth; what the held-out run supports is that learning brought no gain over PCA, not that it is worse.
 
 \section{Discussion and Limitations}
-\textbf{When to use what.} Scalar quantization needs no training, one calibration pass and only comparisons to encode, and its codes can be matched directly with integer arithmetic. For XFeat it is sufficient down to 4 bits per dimension. Below that, a PCA projection before quantization costs one matrix product per descriptor and recovers 1.5--2.7 points. PQ offers no accuracy advantage over PCA + scalar at 16--32 bytes in our tests. Learned compression can exceed all of them on data resembling its training set, but our projection learned on synthetic warps did not transfer to HPatches. DPQ avoids this gap by construction, since it is trained on the descriptors of the very map it compresses~\cite{dpq}, at the price of training per scene.
+\textbf{When to use what.} Scalar quantization needs no training, one calibration pass and only comparisons to encode, and its codes can be matched directly with integer arithmetic. For XFeat it is sufficient down to 4 bits per dimension. Below that, a PCA projection before quantization costs one matrix product per descriptor and recovers 1.5--2.7 points of precision (3.8 points of AUC@10 on MegaDepth). PQ offers no accuracy advantage over PCA + scalar at 16--32 bytes in our tests. Learned compression can exceed all of them on data resembling its training set, but our projection learned on synthetic warps fell behind on HPatches and only tied with PCA on MegaDepth. DPQ avoids this gap by construction, since it is trained on the descriptors of the very map it compresses~\cite{dpq}, at the price of training per scene.
 
 \textbf{Why thresholds are not the bottleneck.} Learning leaves quantile thresholds essentially unchanged, while a rotation helps. The loss at 2--3 bits is therefore a limit of treating dimensions independently, not of threshold placement.
 
-\textbf{Limitations.} (i) All reported numbers are validation results on data that were also used to compare configurations; differences below about 0.5 points should not be read as rankings, and the held-out run is pending. (ii) DPQ was not reproduced, and GFR is our re-implementation, not the authors' code. (iii) The learning experiments use one loss, a linear map, one or two seeds and synthetic training pairs; more varied training data may transfer better. (iv) Speed was measured only for scalar codes with CPU brute-force matching; encoding cost and matching speed of PCA and PQ codes, GPUs and approximate indices were not measured. (v) Only XFeat and SIFT were tested; higher-dimensional learned descriptors such as SuperPoint~\cite{superpoint} were not. (vi) Precision alone can mislead when the number of matches changes, as the SIFT results show.
+\textbf{Limitations.} (i) The HPatches and COCO numbers are validation results on data that were also used to compare configurations; differences below about 0.5 points should not be read as rankings. The held-out run covers one benchmark (1500 pairs from two scenes) and 15 of the configurations, and predictions with tolerances are easier to confirm than strict orderings. (ii) DPQ was not reproduced, and GFR is our re-implementation, not the authors' code. (iii) The learning experiments use one loss, a linear map, one or two seeds and synthetic training pairs; more varied training data may transfer better. (iv) Speed was measured only for scalar codes with CPU brute-force matching; encoding cost and matching speed of PCA and PQ codes, GPUs and approximate indices were not measured. (v) Only XFeat and SIFT were tested; higher-dimensional learned descriptors such as SuperPoint~\cite{superpoint} were not. (vi) Precision alone can mislead when the number of matches changes, as the SIFT results show.
 
 \section{Conclusion}
-For compressing a frozen local descriptor, calibration was enough in our experiments and training was not needed. Up to $8\times$ compression, 4-bit scalar quantization matches float precision to within 0.3--0.5 points on validation data. For smaller codes the right choice depends on the descriptor's value distribution: for XFeat, reduce dimensions with PCA instead of going below 4 bits and use quantile thresholds; for SIFT, keep the dimensions, use Lloyd--Max or percentile thresholds and an L1 distance. A new descriptor should be checked with the same comparison before a rule is adopted. The main gain of compression is memory; matching speed improves by at most about $2\times$ over a well-implemented float matcher.
+For compressing a frozen local descriptor, calibration was enough in our experiments and training was not needed. Up to $8\times$ compression, 4-bit scalar quantization matches float precision to within 0.3--0.5 points on validation data and loses 0.6 points of pose AUC@10 on held-out MegaDepth-1500. For smaller codes the right choice depends on the descriptor's value distribution: for XFeat, reduce dimensions with PCA instead of going below 4 bits and use quantile thresholds; for SIFT, keep the dimensions, use Lloyd--Max or percentile thresholds and an L1 distance. A new descriptor should be checked with the same comparison before a rule is adopted. The main gain of compression is memory; matching speed improves by at most about $2\times$ over a well-implemented float matcher.
 
 \begin{thebibliography}{99}
 \footnotesize

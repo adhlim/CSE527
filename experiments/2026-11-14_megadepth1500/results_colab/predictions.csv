@@ -1,0 +1,11 @@
+prediction,statement,confirmed,observed_difference
+P1,C1 within 0.5 of C0,True,-0.01
+P2,C2 within 1.5 of C0,True,-0.62
+P3,C6 - C7 >= 2.0,True,7.36
+P4,C4 >= C3 and C5 >= C3,True,0.59
+P5,|C8 - C6| <= 1.0,True,0.1
+P6,C9 - C6 >= 1.0,True,3.83
+P7,|C10 - C9| <= 1.0,True,-0.09
+P8,|C12 - C9| <= 1.5,True,-0.56
+P9,C13 < C9,True,-0.12
+P10,C14 < C2,True,-0.01

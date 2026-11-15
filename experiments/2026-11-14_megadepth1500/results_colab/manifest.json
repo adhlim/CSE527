@@ -1,0 +1,54 @@
+{
+ "date": "2026-11-15 01:45:50",
+ "preregistration_commit": "5ebcc1302284f7eede5c10f2701946ec4cd4e3da",
+ "settings": [
+  "A",
+  "B"
+ ],
+ "configs": [
+  "C0",
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6",
+  "C7",
+  "C8",
+  "C9",
+  "C10",
+  "C11",
+  "C12",
+  "C13",
+  "C14"
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "frozen_configs_sha256": "8666ae9e8db35dab9530d11e99ccd1842c7ba2f7bb0595cb18d8cdb99c540ef7",
+ "pairs_json_sha256": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+ "xfeat_commit": "e92685f57f8318b18725c5c8c0bd28c7fe188d9a",
+ "code_sha256": {
+  "md_eval.py": "4828b9ccd3ad99948f4f8ee6a41a991dac18419a3a85d6a769173e336194fd06",
+  "md_configs.py": "8672e4c08af23d751f1457e3062ec62401e5bae0fb172f2f7a6d393987278161",
+  "md_pose.py": "284123a02f19d46332d4fad83e7f05e6504706eb08f5f4ebf2c8307f2493f69b"
+ },
+ "features_py_sha256": "75846c92e96eeafe34700c328fff9641527612d7f71d503a30f79ad0be2b81ee",
+ "ransac": {
+  "max_epipolar_error": 2.5,
+  "success_prob": 0.99999,
+  "min_iterations": 20,
+  "max_iterations": 1000
+ },
+ "versions": {
+  "numpy": "2.4.6",
+  "torch": "2.14.1+cpu",
+  "poselib": "2.0.5",
+  "opencv": "5.0.0"
+ },
+ "device": "not loaded in this call"
+}
