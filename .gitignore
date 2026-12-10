@@ -19,3 +19,26 @@ venv/
 **/test_pairs.npz
 **/HPatches_test_inputs.npz
 **/synthetic_validation_inputs.npz
+
+# large derived input; rebuild with experiments/2026-11-15_speed_pca/make_subset.py
+**/hpatches_pairs_subset.npz
+
+# native benchmark data / binaries
+experiments/2026-12-03_scale_speed/native/data/*.f32
+experiments/2026-12-03_scale_speed/native/*.exe
+experiments/2026-12-03_scale_speed/native/results_native/
+experiments/2026-12-03_scale_speed/native/toolchain/
+
+# personal photos and anything derived from them (public repo)
+data/real_photos/
+experiments/2026-12-05_real_photos/out*/
+experiments/2026-12-05_real_photos/figures/
+experiments/2026-12-05_superpoint_speed/data/
+experiments/2026-12-05_superpoint_speed/*.exe
+experiments/2026-12-06_unified_speed/data/
+experiments/2026-12-06_unified_speed/*.exe
+experiments/2026-12-06_unified_speed/.venv/
+paper/report/_pg-*.png
+paper/report/fig_real_pair.jpg
+experiments/2026-12-10_cpp_cli/data/
+experiments/2026-12-10_cpp_cli/*.exe
