@@ -1,0 +1,11 @@
+synthetic D=50 edges=3 300x200: 76 matches, identical: [True, True, True, True]
+synthetic D=64 edges=7 500x500: 162 matches, identical: [True, True, True, True]
+synthetic D=100 edges=5 150x400: 73 matches, identical: [True, True, True, True]
+synthetic D=256 edges=7 200x200: 63 matches, identical: [True, True, True, True]
+synthetic D=40 edges=1 300x300: 90 matches, identical: [True, True, True, True]
+synthetic D=64 edges=7 1x1: 1 matches, identical: [True, True, True, True]
+bld_day_night: 1000x1000 descriptors, 312 matches, identical to numpy: [True, True, True, True], identical to the float thermometer matcher: True
+bld_scale: 1000x1000 descriptors, 289 matches, identical to numpy: [True, True, True, True], identical to the float thermometer matcher: True
+road_fl: 1000x1000 descriptors, 317 matches, identical to numpy: [True, True, True, True], identical to the float thermometer matcher: True
+road_tilt: 1000x1000 descriptors, 447 matches, identical to numpy: [True, True, True, True], identical to the float thermometer matcher: True
+ALL IDENTICAL

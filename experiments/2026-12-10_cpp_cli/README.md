@@ -15,4 +15,4 @@ dmatch --edges xfeat_coco_8level_edges.f32 --dim 64 --a a.f32 --b b.f32 --mode b
 
 ## Check
 `run_check.ps1` (Windows) builds `dmatch.exe` and runs `check.py`, which compares the output with a numpy reference (identical indices and distances) for byte and thermometer modes, 1 and all threads, on synthetic data (D = 40..256, 1..7 edges, many ties) and on XFeat descriptor pairs in `data/` (real photographs; the folder is not in git because the photos are personal). For 64-D it also compares with the float thermometer matcher of `real_photos.py` (same pairs). Results of the native run: `check_native.txt`.
-Linux (gcc 13, also built without AVX2 and with -Wall -Wextra): all identical.
+Native Windows build (g++ from the project toolchain, AVX2 + OpenMP): all identical (check_native.txt). Linux (gcc 13, also without AVX2, with -Wall -Wextra): all identical.
