@@ -1,0 +1,10 @@
+cond,n,Ff,Fb,Hf,Hb,H15f,H15b,medratioH,medratioF,jac
+road scale only,12,146.25,127.92,104.67,84.33,12,12,0.83,0.88,0.45
+road tilt only,12,241.25,214.75,209.92,182.67,12,12,0.88,0.88,0.55
+road day/night only,12,179.25,165.33,129.42,116.17,12,12,0.89,0.91,0.54
+road two changes (same view),36,87.42,73.39,49.06,38.25,34,32,0.8,0.84,0.33
+road three changes (same view),12,46.5,40.17,17.92,12.83,9,3,0.69,0.81,0.26
+road same view all,84,125.07,109.76,87.01,72.96,79,71,0.85,0.88,0.4
+road front-left (control-ish),0,,,,,0,0,,,
+road front/left vs right (no overlap),192,28.06,27.43,9.87,8.85,22,14,0.89,1.0,0.23
+road different view all,192,28.06,27.43,9.87,8.85,22,14,0.89,1.0,0.23

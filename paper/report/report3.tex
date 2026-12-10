@@ -1,0 +1,280 @@
+\documentclass[10pt,conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,booktabs,array,amsmath,amssymb,cite,xcolor,url,microtype}
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[PENDING: #1]}}}
+\newcommand{\tabnote}[1]{\par\vspace{3pt}\parbox{\linewidth}{\raggedright\scriptsize #1}}
+\renewcommand{\arraystretch}{1.08}
+\begin{document}
+\title{Post-hoc Compression of Local Descriptors:\\ What Matters at Which Size?}
+\author{\IEEEauthorblockN{Donghyun Lim}
+\IEEEauthorblockA{Department of Computer Science, SUNY Korea\\ CSE 527 Course Project Report, Fall 2026}}
+\maketitle
+
+\begin{abstract}
+Learned local descriptors are stored as floating-point vectors, which makes large maps expensive to store and to search. I study how far a frozen descriptor can be compressed after training, using only a small calibration set: per-dimension thresholds set by a rule, a packed or thermometer code, and an exact integer matcher. For XFeat, a 32-byte code ($8\times$ smaller than float) loses 0.3 points of matching precision on HPatches and 0.6 points of pose AUC@10 on MegaDepth-1500, and at 16 bytes PCA before quantization is 3.8 AUC points above 2-bit quantization of all dimensions. The same recipe transfers to SIFT and to SuperPoint, whose 8-level code keeps 99.4\% of the correct matches of float at 4.6$\times$ less memory. In native C++ (AVX2, OpenMP), exact matching of one image against up to 10{,}000 images is typically 2--2.5$\times$ faster than an equally optimized float matcher (1.9--3.0$\times$ over all sizes and thread counts) with 4$\times$ less memory; for 256-D SuperPoint descriptors the gain is the same. Learned thresholds and projections did not beat calibration outside their training data, and approximate float indices remain faster than exact binary search on large databases. On 268 overlapping pairs of photographs of two places (day and night, two lenses, several viewpoints, camera tilt) the 8-level code keeps 90\% of float's fundamental-matrix and 84\% of its homography inliers.
+\end{abstract}
+\begin{IEEEkeywords}
+Local features, descriptor compression, quantization, calibration, image matching.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Local feature matching underlies SLAM, structure-from-motion and visual localization. As maps grow, descriptors become a bottleneck both in storage and in matching time: even a lightweight extractor such as XFeat~\cite{xfeat} outputs 64 floats (256 bytes) per keypoint. Existing remedies lower the bits per dimension (scalar quantization, the standard tool for neural-network inference~\cite{nagel,gholami}), lower the number of dimensions (PCA), or train a compressor (e.g.\ Differentiable Product Quantization (DPQ)~\cite{dpq}). A compressed descriptor results from three separate choices: the \emph{representation} (a scalar code of all dimensions, or after a PCA projection), the \emph{parameters} (thresholds and projection set by a rule on a calibration set, or learned), and the \emph{storage} (packed indices, or thermometer bits matched with XOR and popcount).
+
+I compare these choices at equal bytes, with the same data and the same matcher, and ask: (i) which of calibration rule, bit-width and distance matters at which size; (ii) at equal bytes, is it better to cut bits or dimensions; (iii) does learning the parameters beat calibrating them; (iv) how much faster is exact matching with the compact code in an optimized implementation, and how does it compare with approximate search libraries; and (v) do the conclusions carry over to SIFT, SuperPoint and real photographs. The contributions are a 90-configuration calibration study for XFeat; native C++ matching kernels with speed and memory measured up to 10{,}000 images, against FAISS~\cite{faiss}; repetitions on SIFT~\cite{sift} and SuperPoint~\cite{superpoint}; a held-out evaluation of relative pose on MegaDepth-1500; and a case study on 396 pairs of real photographs of two places.
+
+\section{Related Work}
+\emph{Descriptor compression.} Product quantization (PQ)~\cite{pq} stores one codebook index per sub-vector; DPQ~\cite{dpq} makes the codebooks trainable and decodes the codes with a scene-specific MLP before matching, using the descriptors of the scene's own map and float queries. Binary descriptors such as BRIEF~\cite{brief} and ORB~\cite{orb} are compact by construction, whereas here a learned float descriptor is compressed after the fact. \emph{Calibration.} Post-training quantization sets a clipping range from a few calibration batches: min--max, percentile or MSE-optimal ranges~\cite{jacob,nagel}, or non-uniform Lloyd--Max levels~\cite{lloyd}. Range setting matters little at 8 bits and much more at low bit-widths~\cite{nagel}. Descriptor matching only needs the nearest-neighbour ranking to be preserved, which MSE does not measure. \emph{Search.} Approximate indices such as inverted files, PQ codes and graph-based HNSW~\cite{hnsw}, implemented in FAISS~\cite{faiss}, trade exactness for speed on large databases; exact search in Hamming space can be accelerated by multi-index hashing~\cite{mih}.
+
+\section{Method}
+XFeat is frozen and its descriptor $x\in\mathbb{R}^{64}$ is $\ell_2$-normalized. For each dimension $d$, $L-1$ ordered thresholds $t_{d,1}<\dots<t_{d,L-1}$ give the code
+\begin{equation}
+c_d(x)=\sum_{k=1}^{L-1}\mathbf{1}[x_d>t_{d,k}]\in\{0,\dots,L-1\}.\label{eq:code}
+\end{equation}
+I use $L\in\{4,8,16,32,256\}$, i.e.\ 2--8 bits per dimension and 16--64 bytes per descriptor. An int8 per-tensor quantizer with an integer dot product serves as the conventional baseline.
+
+\emph{Calibration.} The thresholds are computed once from calibration descriptors by one of six rules: \emph{uniform} (per-dimension min--max, equal width), \emph{percentile} (0.1--99.9\% clip, equal width), \emph{quantile} (equal frequency), \emph{Lloyd--Max} (MSE-optimal), and \emph{shared} uniform and quantile variants that use one set of thresholds for all dimensions. \emph{PCA + scalar:} descriptors are projected to $m$ dimensions with PCA fitted on the same descriptors, then quantized with Eq.~(\ref{eq:code}); fewer dimensions leave more bits per dimension at the same size.
+
+\emph{Storage.} A code with $L$ levels is stored either \emph{packed} (index $c_d$ in $\log_2 L$ bits per dimension, the smallest size) or as a \emph{thermometer} code (bits $\mathbf{1}[x_d>t_{d,k}]$, $L-1$ bits per dimension). The Hamming distance between thermometer codes equals index-L1 and is computed with XOR and popcount; the 8-level thermometer code takes 56 bytes for XFeat (224 for SuperPoint). For speed, the index is also kept unpacked as one byte per dimension (64 bytes), which allows an 8-bit absolute-difference instruction.
+
+\emph{Distances.} Three distances act on the codes: index-L1 $\sum_d|c_d-c'_d|$, index-L2 $\sum_d(c_d-c'_d)^2$, and reconstruction cosine, the cosine between vectors in which each code is replaced by the calibration mean of its bin. The first two use integer arithmetic only. Matches are exact mutual nearest neighbours, ties to the smallest index.
+
+\section{Experiments}
+\subsection{Setup}
+\textbf{Calibration:} 191,581 XFeat descriptors from 192 COCO val2017 images~\cite{coco} (longest side 640, 1000 keypoints). \textbf{Validation:} 192 synthetic-homography pairs from 64 other COCO images (rotation within $\pm20^\circ$, scale 0.88--1.08, shift up to 6\%, mild perspective and brightness change), and all 580 pairs (image 1 vs.\ 2--6) of HPatches~\cite{hpatches}. No image is shared between these sets. \textbf{Metric:} a mutual match is correct if its reprojection error is below 3 px; I report pooled precision (\%) as ``HPatches / COCO''. Float XFeat reaches 60.59 / 70.57. All methods use the same cached keypoints and float descriptors.
+
+\begin{table}[t]
+\caption{XFeat, HPatches precision at 3\,px. Float cosine: 60.59.}
+\label{tab:matrix}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\input{tab_formats3}
+\tabnote{\emph{How:} thresholds from 191,581 calibration descriptors; 580 HPatches pairs pooled; deterministic. Bold: maximum of a row (ties possible); ``-s'': thresholds shared by all dimensions. \emph{Weakness:} these data were also used to choose configurations, so differences below about 0.5 points are not rankings; all 90 configurations are in \path{experiments/2026-11-08_accuracy_matrix/results/summary.csv}.}
+\end{table}
+
+\subsection{Scalar Codes: What Matters at Which Bit-width}
+In Table~\ref{tab:matrix}, the calibration rule dominates at 2 bits: quantile reaches 57.59 with index-L2 while uniform reaches 52.42 and shared uniform 48.77. At 8 bits the rules are within 0.6 points, and the distance decides: index-L1 stays below 59.9, index-L2 reaches 60.6, and reconstruction cosine equals float for every rule. The int8 baseline gives 60.58 / 70.54, i.e.\ no loss. For the 8-level thermometer code (58.51), replacing index-L1 by reconstruction cosine on the same codes recovers 1.05 of the 2.08 lost points, so half of the loss is due to the distance on HPatches; on COCO the share differs, so this is a path, not a unique decomposition.
+
+\subsection{PCA + Scalar Codes: Fewer Bits or Fewer Dimensions}
+\begin{table}[t]
+\caption{XFeat at equal packed bytes, precision at 3\,px (HPatches / COCO). Float: 60.59 / 70.57.}
+\label{tab:families}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rllll@{}}
+\toprule
+Bytes & Method & Rule & Distance & HP / COCO\\
+\midrule
+16 & Scalar 64-D, 2 bit & quant. & index-L2 & 57.59 / 66.84\\
+ & PCA 32-D, 4 bit & quant. & recon.\ cos & 59.10 / 69.54\\
+\midrule
+24 & Scalar 64-D, 3 bit & quant. & index-L2 & 59.46 / 69.34\\
+ & PCA 48-D, 4 bit & quant. & recon.\ cos & 59.97 / 70.05\\
+\midrule
+32 & Scalar 64-D, 4 bit & perc. & index-L2 & 60.25 / 70.05\\
+ & PCA 32-D, 8 bit & quant. & recon.\ cos & 59.90 / 70.52\\
+\bottomrule
+\end{tabular}
+\tabnote{\emph{How:} evaluation as in Table~\ref{tab:matrix}; PCA + scalar is the best cell of a grid for each size. \emph{Weakness:} complete combinations, not single factors: rows differ in distance and in how much was selected on these data, which favours PCA + scalar; with the distance fixed at index-L2 the gain at 16 bytes is 1.09 points (58.68 vs.\ 57.59).}
+\end{table}
+At 32 bytes the two are level and close to float, so plain scalar quantization is enough. At 16 bytes PCA with 4 bits beats 2-bit quantization of all 64 dimensions by 1.51 points (Table~\ref{tab:families}); at 8 bytes PCA still helps, but both lose several points.
+
+\emph{Learning.} I also trained the thresholds, and the projection together with the thresholds, through a differentiable thermometer code (a relaxed XOR with a straight-through estimator~\cite{ste}) on 600 synthetic COCO pairs. Learned thresholds did not beat the quantile rule at any bit-width (2 bits, index-L2: $-0.04$ points on HPatches); a learned projection was best on COCO, whose pairs resemble its training pairs, but 0.5--1.4 points below PCA on HPatches and tied with PCA on MegaDepth-1500 (Table~\ref{tab:mega}). I therefore use calibration only; the experiments are in the repository.
+
+\subsection{Matching Speed and Memory}
+\begin{table}[t]
+\caption{Exact mutual matching of one query image (1000 descriptors) against $K$ images: median time in seconds, with speed-up over float in parentheses. Native Windows, AVX2, OpenMP; one harness for all rows.}
+\label{tab:speed}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Descriptor & Thr.\ & $K$ & Float & Int8 dot & Byte L1 & Thermo\\
+\midrule
+XFeat 64-D & 1 & 100 & 0.43 & 0.35 (1.2) & 0.20 (2.2) & 0.28 (1.5)\\
+256 B $\rightarrow$ 64 / 56 B & 1 & 1000 & 4.88 & 2.90 (1.7) & 1.61 (3.0) & 2.08 (2.3)\\
+ & 1 & 10000 & 39.0 & 33.9 (1.1) & 15.5 (2.5) & 20.5 (1.9)\\
+ & 8 & 100 & 0.10 & 0.07 (1.4) & 0.04 (2.5) & 0.06 (1.9)\\
+ & 8 & 1000 & 0.89 & 0.75 (1.2) & 0.45 (2.0) & 0.56 (1.6)\\
+ & 8 & 10000 & 10.8 & 8.2 (1.3) & 4.4 (2.5) & 4.7 (2.3)\\
+\midrule
+SuperPoint 256-D & 1 & 1000 & 10.1 & 8.6 (1.2) & 4.1 (2.5) & 5.3 (1.9)\\
+1024 B $\rightarrow$ 256 / 224 B & 1 & 2500 & 25.3 & 21.5 (1.2) & 10.1 (2.5) & 13.2 (1.9)\\
+ & 8 & 1000 & 3.59 & 2.18 (1.6) & 1.03 (3.5) & 1.31 (2.7)\\
+ & 8 & 2500 & 6.46 & 5.38 (1.2) & 2.70 (2.4) & 3.40 (1.9)\\
+\bottomrule
+\end{tabular}
+\tabnote{\emph{How:} Intel Core Ultra 7 155H, plugged in, Windows power plan Balanced, g++ 16.2 \texttt{-O3} with AVX2/FMA; one source file, one loop structure and one thread layout for all four arms; float: cosine with FMA; int8: per-tensor symmetric quantization and integer dot product; byte L1: 8-bin index, one byte per dimension, absolute-difference instruction; thermo: 7 bits per dimension, XOR and AVX2 popcount. Byte L1 and thermo give the same matches (checked for every $K$), and byte L1 matches a scalar reference at $K=1$. Median of 3 repetitions (none at $K\ge5000$), full run; an earlier shorter run on the same machine differs by $-27\%$ to $+34\%$ for float (median ratio 0.98) and $-14\%$ to $+15\%$ for byte L1 (0.97). \emph{Weakness:} one machine with hybrid cores and the hypervisor present (reported by Windows); threads are not pinned (the OpenMP build does not support affinity); databases above 945 images repeat real descriptors (speed only); no pipeline timing.}
+\end{table}
+With one query image against $K$ images, the byte code is 1.9--3.0$\times$ faster than the equally optimized float matcher for XFeat at every size from 100 to 10{,}000 images and 1, 4 and 8 threads (median 2.3$\times$, Table~\ref{tab:speed}), with a 4$\times$ smaller database (2.56\,GB against 0.64\,GB at 10{,}000 images). For SuperPoint's 256 dimensions the gain is 2.3--3.5$\times$ (median 2.4$\times$) at the same 4$\times$ memory reduction. The ratio does not grow with $K$; the highest values occur where the float timings varied most between repetitions, so the typical gain is $2$--$2.5\times$. The byte code beats a plain 8-bit integer dot product by 1.6--2.2$\times$, which on this CPU is only 1.1--1.7$\times$ faster than float. The thermometer code, which is the smallest (56 and 224 bytes), is 1.3--2.7$\times$ faster than float but 1.1--1.5$\times$ slower than the byte code. For a single pair of images ($K=1$), byte L1 is 1.9--2.9$\times$ faster than float, but the matching takes only 0.5--4\,ms for XFeat, so it is a small part of any pipeline that also extracts features.
+
+\subsection{Comparison with Search Libraries}
+\begin{table}[t]
+\caption{1000 XFeat queries against 945{,}000 distinct descriptors (945 images), one thread. Correct NN: share of queries whose returned neighbour lies within 3\,px of the projected point in one of three warped views of the query image. Float exact: 67.4\%.}
+\label{tab:faiss}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & B/vec & Time & Correct & Index\\
+\midrule
+FAISS Flat, float & 256 & 10.8 s & 67.4 & 242 MB\\
+FAISS BinaryFlat, 448 bit & 56 & 3.68 s & 64.3 & 53 MB\\
+Mine, float & 256 & 3.12 s & 67.4 & 242 MB\\
+Mine, byte L1 & 64 & 1.45 s & 64.3 & 61 MB\\
+Mine, thermometer & 56 & 1.93 s & 64.3 & 53 MB\\
+IVF-Flat (nprobe 64) & 256 & 0.36 s & 67.0 & 251 MB\\
+HNSW-Flat (M 32, ef 16) & 256 & 0.050 s & 67.1 & 499 MB\\
+Binary HNSW (M 32, ef 16) & 56 & 0.040 s & 63.7 & 310 MB\\
+IVFPQ, 32 B (nprobe 64) & 32 & 0.37 s & 65.7 & 39 MB\\
+\bottomrule
+\end{tabular}
+\tabnote{\emph{How:} same machine and power state as Table~\ref{tab:speed}, one thread; FAISS 1.16.1 (PyPI wheel, Python), 1000 queries, nearest neighbour only, median of 3 repetitions; 8-level thermometer code of 448 bits; IVF with 4096 lists trained on 100k vectors. ``Mine'' rows are the kernels of Table~\ref{tab:speed} (mutual matching, both directions in one pass) on the same 945 images, median of 5. \emph{Weakness:} the wheel may not be tuned for this CPU (FAISS Flat float is 3.5$\times$ slower than my fused float kernel), so ratios to FAISS depend on its build; one query image; the other settings of each index are in \path{experiments/2026-12-06_unified_speed/results_native/faiss_945k.csv}.}
+\end{table}
+Exact search with the byte code takes 1.45\,s: 2.2$\times$ less than my own float kernel (3.12\,s) at 3.1 points lower correct-NN rate, and 2.5$\times$ and 7.4$\times$ less than FAISS's binary and float exact search (Table~\ref{tab:faiss}); on the same 448-bit codes my thermometer kernel is 1.9$\times$ faster than FAISS BinaryFlat. Approximate float indices are faster still (HNSW 29$\times$, IVF-Flat at nprobe 64 4$\times$ faster than the byte code), so the claim is limited to exact matching, such as two-image or small-database matching. Graph search on binary codes is only 1.2$\times$ faster than float HNSW and loses 3.4 points; product quantization is the smallest (39\,MB). Exact multi-index hashing~\cite{mih} did not help either: for 64-D XFeat codes the nearest neighbour (median distance 47 of 448 bits) is too far from the second (56) for pruning, and at 945{,}000 descriptors the exact search took 14.2\,s against 1.46\,s for a brute-force byte-L1 scan (9.7$\times$ slower, same machine, one thread), although it inspected only 2.1\% of the database per query.
+
+\subsection{Generalization to SIFT and SuperPoint}
+\begin{table}[t]
+\caption{Do the XFeat conclusions hold for SIFT (128-D)? HPatches precision at 3\,px. Spread: best minus worst of the six threshold rules (index-L2 for XFeat, index-L1 for SIFT).}
+\label{tab:sift}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{3.05cm}@{}}
+\toprule
+Question & XFeat (64-D) & SIFT (128-D)\\
+\midrule
+Loss at 8 bits & none, 60.58 vs.\ 60.59 & none, 61.08 vs.\ 61.07\\
+Spread at 2 bits & 8.8 points & 7.2 points\\
+Best rule at 2 bits & quantile & Lloyd--Max, percentile (quantile worst)\\
+Best distance & L2 $\approx$ cosine $>$ L1 & L1 $>$ L2 $>$ cosine\\
+Same bytes & fewer dimensions: 59.10 vs.\ 57.59 & fewer bits: 63.65 vs.\ 61.41\\
+\bottomrule
+\end{tabular}
+\tabnote{\emph{How:} OpenCV SIFT on the same images and homographies, 158,176 calibration descriptors. \emph{Weakness:} precision can rise because matches are lost (the highest SIFT precision has 11\% fewer mutual matches than float); float L1 against L2 on a quarter of the pairs.}
+\end{table}
+SIFT (Table~\ref{tab:sift}) shows that the best rule depends on the descriptor: 8 bits cost nothing and calibration matters most at low bit-widths, but quantile thresholds collapse onto repeated values for SIFT's skewed, non-negative values and L1 is the better distance~\cite{rootsift}.
+
+\begin{table}[t]
+\caption{SuperPoint (256-D) on HPatches, index-L2: precision at 3\,px and, in parentheses, correct matches as a share of float's. Float: 74.4 (100\%), 1024 bytes.}
+\label{tab:sp}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+Levels & Packed / thermo.\ bytes & Uniform & Quantile & Lloyd--Max\\
+\midrule
+4 & 64 / 96 & 73.6 (96.2) & 74.0 (98.8) & 74.1 (98.8)\\
+8 & 96 / 224 & 74.2 (99.1) & 74.3 (99.6) & 74.4 (99.8)\\
+16 & 128 / 480 & 74.4 (99.8) & 74.3 (99.7) & 74.4 (99.9)\\
+\bottomrule
+\end{tabular}
+\tabnote{\emph{How:} my re-implementation of SuperPoint~\cite{superpoint} with the released weights (NMS radius 4, threshold 0.005, 1000 keypoints, bilinearly sampled descriptors), same images, homographies and protocol as XFeat; thresholds from 115,657 descriptors of the 192 calibration images; 580 pairs. With index-L1, i.e.\ Hamming on the thermometer code, the 8-level quantile code gives 74.1 (99.4\%). On the 192 COCO pairs every rule gives 95.3, as float. \emph{Weakness:} three rules and three bit-widths only; some COCO pairs have fewer than 1000 keypoints (minimum 77).}
+\end{table}
+For SuperPoint (Table~\ref{tab:sp}) the same recipe works with smaller losses than for XFeat: the 8-level quantile code with Hamming distance (224 bytes, 4.6$\times$ smaller) keeps 99.4\% of float's correct matches, and quantile or Lloyd--Max thresholds are better than uniform at 4 levels, as for XFeat.
+
+\subsection{Held-out Evaluation}
+\begin{table}[t]
+\caption{Held-out relative pose on MegaDepth-1500 (mean of 5 seeds): AUC of the pose error in setting A, AUC@10 in setting B. 3-bit and 2-bit codes are 64-D; ``thr.'': thresholds.}
+\label{tab:mega}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Setting A} & B\\
+Configuration & Bytes & @5 & @10 & @20 & @10\\
+\midrule
+Float, cosine & 256 & 25.90 & 40.78 & 55.71 & 56.52\\
+int8, dot product & 64 & 25.88 & 40.77 & 55.83 & 56.45\\
+4 bit, percentile, index-L2 & 32 & 25.43 & 40.16 & 55.20 & 56.14\\
+\midrule
+3 bit, quantile, index-L1 & 24 & 23.74 & 37.98 & 52.83 & 53.01\\
+3 bit, quantile, recon.\ cosine & 24 & 24.54 & 39.16 & 54.28 & 54.45\\
+PCA 48-D $\times$ 4 bit & 24 & 24.62 & 39.60 & 54.65 & 55.77\\
+\midrule
+2 bit, uniform thr. & 16 & 15.74 & 28.16 & 43.72 & 43.10\\
+2 bit, quantile thr. & 16 & 21.84 & 35.51 & 50.60 & 51.21\\
+2 bit, learned thr. & 16 & 21.82 & 35.61 & 50.74 & 50.65\\
+PCA 32-D $\times$ 4 bit & 16 & 24.64 & 39.35 & 54.49 & 54.65\\
+Learned projection $\times$ 4 bit & 16 & 24.67 & 39.23 & 54.06 & 54.32\\
+\bottomrule
+\end{tabular}
+\tabnote{\emph{How:} 1500 pairs; PoseLib RANSAC (2.5\,px); 5 RANSAC seeds (standard deviation of AUC@10: 0.1--0.6). Setting A uses the resolution and keypoint budget of the calibration data (longest side 640, 1000 keypoints); setting B is XFeat's protocol (4096 keypoints), where float gives 42.7 / 56.5 / 67.8 against 42.6 / 56.4 / 67.7 in~\cite{xfeat}. The configurations and predictions were committed with checksums before the run. \emph{Weakness:} one benchmark with two scenes; the PCA rows use reconstruction cosine, the 2-bit and learned rows index-L2; differences below about 1 point of AUC@10 are within the paired bootstrap interval over pairs.}
+\end{table}
+MegaDepth-1500~\cite{megadepth,loftr} was not used for any choice above. The 32-byte code is 0.62 points of AUC@10 below float at one eighth of the size. At 16 bytes, PCA to 32-D with 4 bits is 3.83 points above 2-bit quantization of all 64 dimensions and 1.43 below float; at 2 bits, quantile thresholds are 7.36 points above uniform ones. Learned thresholds and a learned projection differ from their calibrated counterparts by $+0.10$ and $-0.12$, which cannot be distinguished from no difference.
+
+\subsection{Real Photographs}
+\begin{table}[t]
+\caption{Photographs of two places (40 photos, 396 pairs): mean MAGSAC inliers of float and 8-level thermometer matches, by what differs between the two photos of a pair. fl.: float, th.: thermometer. Last column: pairs with at least 15 homography inliers, float / thermometer.}
+\label{tab:real}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Pairs differ in & Pairs & F fl. & F th. & H fl. & H th. & $\ge$15 H\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Building (16 photos)}}\\
+Scale only & 8 & 124 & 108 & 76 & 62 & 8 / 8\\
+Tilt only & 8 & 174 & 151 & 129 & 109 & 8 / 8\\
+Day/night only & 8 & 79 & 71 & 47 & 39 & 8 / 8\\
+Front/side only & 8 & 55 & 49 & 20 & 16 & 6 / 3\\
+2 changes & 48 & 46 & 43 & 17 & 14 & 21 / 16\\
+3--4 changes & 40 & 31 & 32 & 10 & 9 & 3 / 2\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Street corner (24 photos)}}\\
+Scale only & 12 & 146 & 128 & 105 & 84 & 12 / 12\\
+Tilt only & 12 & 241 & 215 & 210 & 183 & 12 / 12\\
+Day/night only & 12 & 179 & 165 & 129 & 116 & 12 / 12\\
+2--3 changes, same view & 48 & 77 & 65 & 41 & 32 & 43 / 35\\
+Front vs.\ left view & 64 & 35 & 33 & 14 & 12 & 21 / 14\\
+Right vs.\ other (no overlap) & 128 & 24 & 25 & 8 & 7 & 1 / 0\\
+\midrule
+All pairs with overlap & 268 & 73 & 66 & 43 & 36 & 154 / 130\\
+\bottomrule
+\end{tabular}
+\tabnote{\emph{How:} a building at a road junction (front and side) and a street corner (front, left, right), in rain or overcast, photographed with a phone with the 1$\times$ and the 0.5$\times$ lens, by day and at night, with the camera upright and rolled to the right ($2^4=16$ and $3\cdot2^3=24$ photos). XFeat (1000 keypoints, longest side 640), exact mutual matching, thresholds from COCO (nothing calibrated on these photos); F: MAGSAC fundamental matrix, 1\,px; H: MAGSAC homography, 3\,px. The right view faces another building, so its pairs act as a control for chance agreement. \emph{Weakness:} two places, one phone, no ground truth, so inlier counts stand in for correct matches; four night photos of the left view were taken through a window, and H assumes a planar scene.}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_real_scatter.png}
+\caption{Inliers of float and thermometer matches for all 396 pairs of photographs (log scales, line: equal), coloured by the number of factors (view, lens, light, tilt) that differ between the two photos; open grey circles: 128 pairs without a scene in common.}
+\label{fig:realscatter}
+\end{figure}
+I photographed two places with a phone, by day and at night, with the 1$\times$ and the 0.5$\times$ lens, with the camera upright and rolled to the right: a building at a road junction from the front and from the side (16 photos, 120 pairs) and a street corner from the front, the left and the right (24 photos, 276 pairs; Table~\ref{tab:real}). The descriptors and thresholds are those used everywhere else; nothing is calibrated on the photos. Because no ground truth exists, I count the matches that survive geometric verification. The right view of the street corner faces another building, so its 128 pairs with the other views have no scene in common. They show what the counts are without any true match, about 25 fundamental-matrix inliers (at most 34) and 8 homography inliers for float and thermometer alike, so I use them as a control and leave them out below. Over the other 268 pairs the 8-level thermometer code keeps 90\% of float's fundamental-matrix inliers (95\% bootstrap interval over pairs 89--91\%) and 84\% of its homography inliers (82--85\%); 130 pairs reach 15 homography inliers against 154 with float (Fig.~\ref{fig:realscatter}). The two places agree (building 92\% and 83\%, street corner with the same view in both photos 88\% and 84\%). This is a larger loss than on HPatches: for a single change of scale, tilt or light the median ratio of homography inliers is 0.82--0.89 in both places, and for the change from front to side of the building 0.77, where 3 of 8 pairs reach 15 inliers against 6 for float. With several changes the thermometer fails earlier: of the 12 street-corner pairs with the same view and three changes, 9 reach 15 inliers with float and 3 with the thermometer, and the building pairs with three or four changes fail for both matchers (3 and 2 of 40 reach 15). The two matchers do not return the same matches (on average 30\% of the union is shared) but a similar number of verified ones (Fig.~\ref{fig:realpair}).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_real_pair.jpg}
+\caption{The same day and night photograph of the building matched with float descriptors (left, 256 bytes) and with the 8-level thermometer code (right, 56 bytes); lines are 60 of the fundamental-matrix inliers.}
+\label{fig:realpair}
+\end{figure*}
+
+\section{Discussion and Limitations}
+\textbf{What to use.} For XFeat, a packed 4-bit scalar code (32 bytes) is within 0.3 points of float precision and 0.6 points of AUC@10 and needs no training; below 4 bits, PCA before quantization is better than fewer bits per dimension. For exact matching, the byte code is about 2--2.5$\times$ faster and 4$\times$ smaller than float for both 64 and 256 dimensions and clearly faster than an 8-bit integer dot product; the thermometer code is the smallest way to get a speed-up (56 and 224 bytes, 1.3--2.7$\times$) once popcount is vectorized, though slower than the byte code. For large databases, an approximate float index (HNSW) is faster than any exact search, and product quantization is smaller. \textbf{Why learning did not help.} Learned thresholds stay near the quantile values, while a rotation helps; the loss at 2--3 bits comes mainly from treating dimensions independently.
+
+\textbf{Limitations.} \emph{Selection:} HPatches and COCO were also used to compare configurations; the only held-out benchmark has two scenes. \emph{Speed:} one machine; Windows reports a hypervisor; FAISS is the PyPI build, not tuned for this CPU; databases above 945 images repeat descriptors; only exact matching, no GPU; the PCA codes have no optimized kernel. \emph{Data:} the first scale-up runs contained repeated descriptor sets, so match counts from them are not used. \emph{Learning:} one loss, a linear map and synthetic pairs. \emph{Scope:} SuperPoint is my re-implementation with three rules; DPQ was not reproduced; precision alone can mislead when the number of matches changes, as for SIFT. \emph{Photographs:} two places, one phone and no ground truth, so inlier counts stand in for correct matches; the fundamental-matrix count has a chance level of about 25, the homography assumes a planar scene, and four night photos of one view were taken through a window.
+
+\section{Conclusion}
+For compressing a frozen local descriptor, calibration was enough: up to $8\times$ compression costs 0.3--0.5 points of matching precision for XFeat and 0.6 points of pose AUC@10 on held-out data, below that PCA helps, and the recipe transfers to SIFT and SuperPoint with a descriptor-dependent choice of rule. In native C++, exact matching with the compact byte code is typically 2--2.5$\times$ faster than float for both XFeat and SuperPoint, with 4--4.6$\times$ less memory; approximate float search remains faster on large databases. On real photographs of two places, the 8-level code keeps 84--90\% of float's verified matches, a larger loss than on HPatches, and it fails earlier than float when three factors change at once.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{xfeat} G. Potje, F. Cadar, A. Araujo, R. Martins, and E. R. Nascimento, ``XFeat: Accelerated features for lightweight image matching,'' in \emph{Proc. CVPR}, 2024.
+\bibitem{dpq} Z. Laskar, I. Melekhov, A. Benbihi, S. Wang, and J. Kannala, ``Differentiable product quantization for memory efficient camera relocalization,'' in \emph{Proc. ECCV}, 2024.
+\bibitem{nagel} M. Nagel, M. Fournarakis, R. A. Amjad, Y. Bondarenko, M. van Baalen, and T. Blankevoort, ``A white paper on neural network quantization,'' arXiv:2106.08295, 2021.
+\bibitem{gholami} A. Gholami, S. Kim, Z. Dong, Z. Yao, M. W. Mahoney, and K. Keutzer, ``A survey of quantization methods for efficient neural network inference,'' arXiv:2103.13630, 2021.
+\bibitem{faiss} J. Johnson, M. Douze, and H. J\'egou, ``Billion-scale similarity search with GPUs,'' \emph{IEEE Trans. Big Data}, vol. 7, no. 3, pp. 535--547, 2021.
+\bibitem{sift} D. G. Lowe, ``Distinctive image features from scale-invariant keypoints,'' \emph{Int. J. Comput. Vis.}, vol. 60, no. 2, pp. 91--110, 2004.
+\bibitem{superpoint} D. DeTone, T. Malisiewicz, and A. Rabinovich, ``SuperPoint: Self-supervised interest point detection and description,'' in \emph{Proc. CVPR Workshops}, 2018.
+\bibitem{pq} H. J\'egou, M. Douze, and C. Schmid, ``Product quantization for nearest neighbor search,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 33, no. 1, pp. 117--128, 2011.
+\bibitem{brief} M. Calonder, V. Lepetit, C. Strecha, and P. Fua, ``BRIEF: Binary robust independent elementary features,'' in \emph{Proc. ECCV}, 2010.
+\bibitem{orb} E. Rublee, V. Rabaud, K. Konolige, and G. Bradski, ``ORB: An efficient alternative to SIFT or SURF,'' in \emph{Proc. ICCV}, 2011.
+\bibitem{jacob} B. Jacob \emph{et al.}, ``Quantization and training of neural networks for efficient integer-arithmetic-only inference,'' in \emph{Proc. CVPR}, 2018.
+\bibitem{lloyd} S. P. Lloyd, ``Least squares quantization in PCM,'' \emph{IEEE Trans. Inf. Theory}, vol. 28, no. 2, pp. 129--137, 1982.
+\bibitem{hnsw} Y. A. Malkov and D. A. Yashunin, ``Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 42, no. 4, pp. 824--836, 2020.
+\bibitem{mih} M. Norouzi, A. Punjani, and D. J. Fleet, ``Fast exact search in Hamming space with multi-index hashing,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 36, no. 6, pp. 1107--1119, 2014.
+\bibitem{ste} Y. Bengio, N. L\'eonard, and A. Courville, ``Estimating or propagating gradients through stochastic neurons for conditional computation,'' arXiv:1308.3432, 2013.
+\bibitem{coco} T.-Y. Lin \emph{et al.}, ``Microsoft COCO: Common objects in context,'' in \emph{Proc. ECCV}, 2014.
+\bibitem{hpatches} V. Balntas, K. Lenc, A. Vedaldi, and K. Mikolajczyk, ``HPatches: A benchmark and evaluation of handcrafted and learned local descriptors,'' in \emph{Proc. CVPR}, 2017.
+\bibitem{rootsift} R. Arandjelovi\'c and A. Zisserman, ``Three things everyone should know to improve object retrieval,'' in \emph{Proc. CVPR}, 2012.
+\bibitem{megadepth} Z. Li and N. Snavely, ``MegaDepth: Learning single-view depth prediction from internet photos,'' in \emph{Proc. CVPR}, 2018.
+\bibitem{loftr} J. Sun, Z. Shen, Y. Wang, H. Bao, and X. Zhou, ``LoFTR: Detector-free local feature matching with transformers,'' in \emph{Proc. CVPR}, 2021.
+\end{thebibliography}
+\end{document}
