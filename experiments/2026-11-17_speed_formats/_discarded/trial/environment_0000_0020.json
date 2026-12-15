@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-17",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "numpy": "2.2.6",
+  "threads": 2,
+  "warmup": 3,
+  "repeats": 9,
+  "lscpu": "CPU(s):                                  2\nModel name:                              Intel(R) Core(TM) Ultra 7 155H\n",
+  "loadavg": "1.03 0.91 0.50 1/140 43",
+  "kernel_source_sha256": "08d6fe2651156617d582e8c687f9bd2327f963df78505adb6c84005a14539d11",
+  "speed_kernels_sha256": "36d5a9a4ae2fccf0e359a85c3b0e7c76ac1dda6cc477495924c00a325f8fa357",
+  "exact_verification": "first 20 pairs of the chunk vs NumPy; every pair vs byte kernels",
+  "edges": {
+    "thermo2bit": "quantile_4",
+    "thermo3bit": "2026-10-14 quantile 8 levels",
+    "thermo4bit": "quantile_16",
+    "packed4bit": "percentile_16"
+  }
+}

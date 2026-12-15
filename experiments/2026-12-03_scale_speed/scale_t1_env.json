@@ -1,0 +1,11 @@
+{
+ "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+ "logical_cpus": 4,
+ "virt": "microsoft",
+ "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+ "numpy": "2.2.6",
+ "threads": 1,
+ "kernel_sha256": "36d5a9a4ae2fccf0e359a85c3b0e7c76ac1dda6cc477495924c00a325f8fa357",
+ "real_images": 1544,
+ "bins": 8
+}

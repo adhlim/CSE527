@@ -1,0 +1,93 @@
+{
+ "tag": "m48_L16_both_lrw0.001_s1",
+ "m": 48,
+ "levels": 16,
+ "train": "both",
+ "lr_w": 0.001,
+ "lr_u": 0.02,
+ "tau_rel": 0.25,
+ "steps": 3000,
+ "seed": 1,
+ "bytes": 24,
+ "best_dev": 69.29483266057386,
+ "best_step": 3000,
+ "init_dev": 65.51230110913973,
+ "log": [
+  {
+   "step": 0,
+   "dev_precision_3px": 65.51230110913973,
+   "seconds": 0.0
+  },
+  {
+   "step": 300,
+   "train_loss": 0.1447454230238994,
+   "dev_precision_3px": 68.97772302260796,
+   "w_change": 0.1926131397485733,
+   "seconds": 6.7
+  },
+  {
+   "step": 600,
+   "train_loss": 0.11038731422275305,
+   "dev_precision_3px": 69.12781762295081,
+   "w_change": 0.2490602284669876,
+   "seconds": 11.0
+  },
+  {
+   "step": 900,
+   "train_loss": 0.104150730293865,
+   "dev_precision_3px": 69.27189665748107,
+   "w_change": 0.2950495779514313,
+   "seconds": 15.8
+  },
+  {
+   "step": 1200,
+   "train_loss": 0.1083917399092267,
+   "dev_precision_3px": 69.17635676603201,
+   "w_change": 0.3225025236606598,
+   "seconds": 20.2
+  },
+  {
+   "step": 1500,
+   "train_loss": 0.09965791059347491,
+   "dev_precision_3px": 69.26255301682856,
+   "w_change": 0.3550046682357788,
+   "seconds": 24.5
+  },
+  {
+   "step": 1800,
+   "train_loss": 0.10626728934546312,
+   "dev_precision_3px": 69.17523417866119,
+   "w_change": 0.37903133034706116,
+   "seconds": 28.8
+  },
+  {
+   "step": 2100,
+   "train_loss": 0.0981390609468023,
+   "dev_precision_3px": 69.29238010965052,
+   "w_change": 0.4063814878463745,
+   "seconds": 33.3
+  },
+  {
+   "step": 2400,
+   "train_loss": 0.10484878497819106,
+   "dev_precision_3px": 69.15524031799285,
+   "w_change": 0.43031221628189087,
+   "seconds": 37.8
+  },
+  {
+   "step": 2700,
+   "train_loss": 0.10397932496542732,
+   "dev_precision_3px": 69.2414936851889,
+   "w_change": 0.4571997821331024,
+   "seconds": 42.1
+  },
+  {
+   "step": 3000,
+   "train_loss": 0.09576930695523818,
+   "dev_precision_3px": 69.29483266057386,
+   "w_change": 0.47912847995758057,
+   "seconds": 46.5
+  }
+ ],
+ "jax": "0.6.2"
+}

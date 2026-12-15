@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-17",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "numpy": "2.2.6",
+  "threads": 2,
+  "sizes": [
+    65536
+  ],
+  "lscpu": "CPU(s):                                  2\nModel name:                              Intel(R) Core(TM) Ultra 7 155H\nL1d cache:                               48 KiB (1 instance)\nL1i cache:                               64 KiB (1 instance)\nL2 cache:                                2 MiB (1 instance)\nL3 cache:                                24 MiB (1 instance)\n",
+  "loadavg": "0.61 0.26 0.11 1/143 27",
+  "kernel_source_sha256": "b124ecb4ba4ef077c4536a4627cb1c84d29a2d90cba4e9ccd6a5a86ebd53ba4c",
+  "task": "exact 1-NN",
+  "repeats": "5 (N=65,536), 3 (larger); 1 warmup; median per query, then median over 3 queries",
+  "edges": {
+    "thermo2bit": "quantile_4",
+    "thermo3bit": "2026-10-14 quantile 8 levels",
+    "thermo4bit": "quantile_16",
+    "packed4bit": "percentile_16"
+  },
+  "int8_scale": 0.004601635038852692
+}

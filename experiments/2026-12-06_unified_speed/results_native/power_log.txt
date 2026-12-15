@@ -1,0 +1,15 @@
+threads=1 start=2026-12-05T14:45:17 battery=2
+threads=1 end=2026-12-05T14:49:25 battery=2
+threads=4 start=2026-12-05T14:49:25 battery=2
+threads=4 end=2026-12-05T14:50:55 battery=2
+threads=8 start=2026-12-05T14:50:55 battery=2
+threads=8 end=2026-12-05T14:52:04 battery=2
+threads=1 start=2026-12-05T14:54:49 battery=2
+threads=1 end=2026-12-05T15:15:06 battery=2
+threads=4 start=2026-12-05T15:15:06 battery=2
+threads=4 end=2026-12-05T15:22:31 battery=2
+threads=8 start=2026-12-05T15:22:31 battery=2
+threads=8 end=2026-12-05T15:28:04 battery=2
+faiss start=2026-12-05T15:37:47 battery=2
+faiss start=2026-12-05T15:40:00 battery=2
+faiss end=2026-12-05T15:51:06 battery=2

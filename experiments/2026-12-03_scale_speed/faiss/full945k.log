@@ -1,0 +1,36 @@
+db (945000, 64) norm range 0.9999998807907104 1.0000001192092896
+direction check on float exact NN: H -> 0.674, inv(H) -> 0.000; using H
+flat  FlatIP                                build    0.0s search  19134.41ms recall_f 1.000 recall_own 1.000 correct_nn 0.674   241.9MB
+flat  BinaryFlat     bits=448               build    0.0s search   3348.83ms recall_f 0.741 recall_own 1.000 correct_nn 0.643    52.9MB
+flat  myAVX2_float   fused MNN              build    0.0s search  20787.08ms recall_f 1.000 recall_own 1.000 correct_nn 0.674   241.9MB
+flat  myAVX2_byteL1  fused MNN              build    0.0s search   3735.43ms recall_f 0.741 recall_own 1.000 correct_nn 0.643    60.5MB
+db (945000, 64) norm range 0.9999998807907104 1.0000001192092896
+direction check on float exact NN: H -> 0.674, inv(H) -> 0.000; using H
+WARNING clustering 100000 points to 4096 centroids: please provide at least 159744 training points
+ivf   IVFFlat        nlist=4096,nprobe=1    build   13.3s search     22.77ms recall_f 0.513 recall_own 0.513 correct_nn 0.424   250.6MB
+ivf   IVFFlat        nlist=4096,nprobe=4    build   13.3s search     40.15ms recall_f 0.745 recall_own 0.745 correct_nn 0.570   250.6MB
+ivf   IVFFlat        nlist=4096,nprobe=16   build   13.3s search    119.78ms recall_f 0.918 recall_own 0.918 correct_nn 0.643   250.6MB
+ivf   IVFFlat        nlist=4096,nprobe=64   build   13.3s search    447.66ms recall_f 0.986 recall_own 0.986 correct_nn 0.670   250.6MB
+WARNING clustering 100000 points to 4096 centroids: please provide at least 159744 training points
+ivf   BinaryIVF      nlist=4096,nprobe=1    build   48.1s search     16.07ms recall_f 0.334 recall_own 0.391 correct_nn 0.357    60.7MB
+ivf   BinaryIVF      nlist=4096,nprobe=4    build   48.1s search     16.11ms recall_f 0.544 recall_own 0.669 correct_nn 0.525    60.7MB
+ivf   BinaryIVF      nlist=4096,nprobe=16   build   48.1s search     36.42ms recall_f 0.675 recall_own 0.874 correct_nn 0.600    60.7MB
+ivf   BinaryIVF      nlist=4096,nprobe=64   build   48.1s search    113.79ms recall_f 0.731 recall_own 0.956 correct_nn 0.632    60.7MB
+db (945000, 64) norm range 0.9999998807907104 1.0000001192092896
+direction check on float exact NN: H -> 0.674, inv(H) -> 0.000; using H
+WARNING clustering 100000 points to 4096 centroids: please provide at least 159744 training points
+pq    IVFPQ16x8      nlist=4096,nprobe=4    build   17.2s search     28.19ms recall_f 0.454 recall_own 0.454 correct_nn 0.488    23.8MB
+pq    IVFPQ16x8      nlist=4096,nprobe=16   build   17.2s search     53.16ms recall_f 0.523 recall_own 0.523 correct_nn 0.536    23.8MB
+pq    IVFPQ16x8      nlist=4096,nprobe=64   build   17.2s search    156.04ms recall_f 0.546 recall_own 0.546 correct_nn 0.553    23.8MB
+WARNING clustering 100000 points to 4096 centroids: please provide at least 159744 training points
+pq    IVFPQ32x8      nlist=4096,nprobe=4    build   20.0s search     31.03ms recall_f 0.631 recall_own 0.631 correct_nn 0.557    38.9MB
+pq    IVFPQ32x8      nlist=4096,nprobe=16   build   20.0s search     68.92ms recall_f 0.758 recall_own 0.758 correct_nn 0.628    38.9MB
+pq    IVFPQ32x8      nlist=4096,nprobe=64   build   20.0s search    231.32ms recall_f 0.802 recall_own 0.802 correct_nn 0.655    38.9MB
+db (945000, 64) norm range 0.9999998807907104 1.0000001192092896
+direction check on float exact NN: H -> 0.674, inv(H) -> 0.000; using H
+hnsw  HNSWFlat       M=32,efC=80,efS=16     build  198.5s search     40.85ms recall_f 0.980 recall_own 0.980 correct_nn 0.671   499.1MB
+hnsw  HNSWFlat       M=32,efC=80,efS=64     build  198.5s search    126.37ms recall_f 0.998 recall_own 0.998 correct_nn 0.674   499.1MB
+hnsw  HNSWFlat       M=32,efC=80,efS=256    build  198.5s search    588.39ms recall_f 1.000 recall_own 1.000 correct_nn 0.674   499.1MB
+hnsw  BinaryHNSW     M=32,efC=80,efS=16     build  177.3s search     35.53ms recall_f 0.736 recall_own 0.948 correct_nn 0.637   310.1MB
+hnsw  BinaryHNSW     M=32,efC=80,efS=64     build  177.3s search    161.28ms recall_f 0.738 recall_own 0.964 correct_nn 0.642   310.1MB
+hnsw  BinaryHNSW     M=32,efC=80,efS=256    build  177.3s search    688.48ms recall_f 0.739 recall_own 0.968 correct_nn 0.642   310.1MB

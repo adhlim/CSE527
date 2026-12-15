@@ -1,0 +1,93 @@
+{
+ "tag": "m32_L16_both_lrw0.001_s2",
+ "m": 32,
+ "levels": 16,
+ "train": "both",
+ "lr_w": 0.001,
+ "lr_u": 0.02,
+ "tau_rel": 0.25,
+ "steps": 3000,
+ "seed": 2,
+ "bytes": 16,
+ "best_dev": 69.24134013723855,
+ "best_step": 2700,
+ "init_dev": 67.18247079247408,
+ "log": [
+  {
+   "step": 0,
+   "dev_precision_3px": 67.18247079247408,
+   "seconds": 0.0
+  },
+  {
+   "step": 300,
+   "train_loss": 0.13902125045657157,
+   "dev_precision_3px": 68.82219424559598,
+   "w_change": 0.20985957980155945,
+   "seconds": 6.8
+  },
+  {
+   "step": 600,
+   "train_loss": 0.118009980438898,
+   "dev_precision_3px": 68.97175494013075,
+   "w_change": 0.27451518177986145,
+   "seconds": 11.2
+  },
+  {
+   "step": 900,
+   "train_loss": 0.11082810748058061,
+   "dev_precision_3px": 69.03988995873452,
+   "w_change": 0.3234182596206665,
+   "seconds": 15.6
+  },
+  {
+   "step": 1200,
+   "train_loss": 0.12318423667612176,
+   "dev_precision_3px": 69.05839870958282,
+   "w_change": 0.36462393403053284,
+   "seconds": 20.1
+  },
+  {
+   "step": 1500,
+   "train_loss": 0.11266030816050868,
+   "dev_precision_3px": 69.00621801573763,
+   "w_change": 0.40178897976875305,
+   "seconds": 24.5
+  },
+  {
+   "step": 1800,
+   "train_loss": 0.11506529953020314,
+   "dev_precision_3px": 69.03710894571032,
+   "w_change": 0.4348410964012146,
+   "seconds": 28.9
+  },
+  {
+   "step": 2100,
+   "train_loss": 0.1181071344545732,
+   "dev_precision_3px": 69.02787070047933,
+   "w_change": 0.47445693612098694,
+   "seconds": 33.4
+  },
+  {
+   "step": 2400,
+   "train_loss": 0.10527857133497795,
+   "dev_precision_3px": 69.24070579181706,
+   "w_change": 0.4988973140716553,
+   "seconds": 37.8
+  },
+  {
+   "step": 2700,
+   "train_loss": 0.10064765545229117,
+   "dev_precision_3px": 69.24134013723855,
+   "w_change": 0.5255674719810486,
+   "seconds": 42.1
+  },
+  {
+   "step": 3000,
+   "train_loss": 0.11885684214221935,
+   "dev_precision_3px": 69.14397706770704,
+   "w_change": 0.5543636679649353,
+   "seconds": 46.5
+  }
+ ],
+ "jax": "0.6.2"
+}

@@ -53,12 +53,29 @@ Clear: quantile - uniform +7.36 (6.30..8.41), PCA - 2-bit scalar +3.83 (2.84..4.
 +0.59 (-0.14..1.37; clear in setting B), PQ - PCA -0.56, learned projection - PCA -0.12, learned - quantile thresholds +0.10,
 GFR - PCA -0.09. Both scenes (600 / 900 pairs) show the same direction for the clear effects.
 
+## Added later on 2026-11-15
+PQ refitted on all 191,581 calibration descriptors (`pq_fullcal.py`; same seed, iterations, rotation; the 65,536-point
+codebooks reproduce the earlier numbers exactly): HPatches / COCO precision changes by +0.22 / +0.32 at 8 bytes,
++0.06 / -0.05 at 16 bytes (HPatches interval -0.05..0.18) and +0.05 / +0.01 at 32 bytes (`results/pq_fullcal_summary.csv`).
+The subset did not disadvantage PQ at 16-32 bytes.
+
+GFR degree-2 path (`gfr_check.py`, function taken unchanged from `fit_projections.py`): on synthetic data with k latent
+variables and all their pairwise products (k = 4, 6, 8), the residual variance after k steps is 5e-6..6e-5 of the total
+for GFR degree 2, but 6.5 %, 10.5 %, 14.2 % (= the product variance) for PCA and for GFR degree 1; the first k GFR directions
+span the true latent subspace within 0.5 degrees. So the implementation removes degree-2 multilinear dependence as intended.
+This is a functional check, not a comparison with the authors' code.
+
+GFR vs PCA on SIFT (`gfr_sift.py`, float 32-D / 16-D, cosine, HPatches 580 pairs): residual variance before step 32 is
+11.6 % (GFR) vs 21.1 % (PCA); precision 58.13 vs 57.78 at 32-D (+0.35, interval 0.25..0.46) and 53.38 vs 53.16 at 16-D
+(+0.22, 0.10..0.34). On XFeat the difference was 0.02. Direction agrees with the GFR paper (gain on SIFT, little on a learned
+descriptor); sizes are not compared with the paper because protocols differ.
+
 ## Limits
 - Bootstrap treats sequences (HPatches) or pairs (MegaDepth) as independent; MegaDepth pairs share images and come from two
   scenes, so the intervals are optimistic. Validation intervals do not remove the selection effect.
 - Calibration subsets are contiguous blocks of descriptors (image order), not re-extracted image sets.
-- Not done: speed / encoding cost of PCA and PQ codes, GFR degree-2 check against author code, PQ refit on all descriptors
-  (codebooks use 65,536 of the 191,581 calibration descriptors, the FAISS default of 256 points per centroid).
+- Not done: GFR check against the authors' code (not available); speed of PQ and of packed 2-/3-bit codes.
+  Speed of the PCA-based codes: see `../2026-11-15_speed_pca`.
 
 ## Run
 python validation_robustness.py

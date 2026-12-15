@@ -1,0 +1,7 @@
+setting,comparison,a,b,diff,ci95_low,ci95_high
+A,"C9-X1 (PCA vs scalar, recon cosine)",39.34,35.95,3.39,2.42,4.4
+A,"X2-C6 (PCA vs scalar, index-L2)",36.85,35.51,1.34,0.4,2.34
+A,C9-C6 (registered P6),39.34,35.51,3.83,2.85,4.85
+B,"C9-X1 (PCA vs scalar, recon cosine)",54.65,51.54,3.11,2.48,3.76
+B,"X2-C6 (PCA vs scalar, index-L2)",52.41,51.21,1.2,0.58,1.87
+B,C9-C6 (registered P6),54.65,51.21,3.44,2.77,4.1

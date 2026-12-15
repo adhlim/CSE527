@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-17",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "numpy": "2.2.6",
+  "threads": 2,
+  "N": 262144,
+  "group": "thermo4",
+  "lscpu": "CPU(s):                                  2\nModel name:                              Intel(R) Core(TM) Ultra 7 155H\n",
+  "loadavg": "1.76 1.65 1.20 1/142 65",
+  "kernel_source_sha256": "4a86fb5a48d0cef519503f664e2b102c6c63b3f7a546c1a24a40e0b22ef182d3",
+  "scale_kernels_sha256": "b124ecb4ba4ef077c4536a4627cb1c84d29a2d90cba4e9ccd6a5a86ebd53ba4c",
+  "repeats": "3; 1 warmup; median per query set, then median over 3 query sets"
+}

@@ -1,0 +1,12 @@
+{
+ "date": "2026-11-15 05:20:57",
+ "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+ "cpus": 2,
+ "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+ "numpy": "2.2.6",
+ "threads": 2,
+ "warmup": 3,
+ "repeats": 9,
+ "pairs": 42,
+ "verified": "MNN of every arm equals md_configs.match on every pair"
+}

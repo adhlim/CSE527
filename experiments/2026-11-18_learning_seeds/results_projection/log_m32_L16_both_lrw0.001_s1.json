@@ -1,0 +1,93 @@
+{
+ "tag": "m32_L16_both_lrw0.001_s1",
+ "m": 32,
+ "levels": 16,
+ "train": "both",
+ "lr_w": 0.001,
+ "lr_u": 0.02,
+ "tau_rel": 0.25,
+ "steps": 3000,
+ "seed": 1,
+ "bytes": 16,
+ "best_dev": 69.17285667239928,
+ "best_step": 3000,
+ "init_dev": 67.18247079247408,
+ "log": [
+  {
+   "step": 0,
+   "dev_precision_3px": 67.18247079247408,
+   "seconds": 0.0
+  },
+  {
+   "step": 300,
+   "train_loss": 0.14308451633900404,
+   "dev_precision_3px": 68.79812829298847,
+   "w_change": 0.2033260315656662,
+   "seconds": 8.6
+  },
+  {
+   "step": 600,
+   "train_loss": 0.11928597099458178,
+   "dev_precision_3px": 69.04276237205285,
+   "w_change": 0.2652131915092468,
+   "seconds": 12.7
+  },
+  {
+   "step": 900,
+   "train_loss": 0.11595122624188661,
+   "dev_precision_3px": 68.86750921730837,
+   "w_change": 0.32122454047203064,
+   "seconds": 18.0
+  },
+  {
+   "step": 1200,
+   "train_loss": 0.11907327483097713,
+   "dev_precision_3px": 69.01646109404375,
+   "w_change": 0.35912302136421204,
+   "seconds": 23.1
+  },
+  {
+   "step": 1500,
+   "train_loss": 0.11066491174511611,
+   "dev_precision_3px": 69.09955821158182,
+   "w_change": 0.3979918658733368,
+   "seconds": 27.9
+  },
+  {
+   "step": 1800,
+   "train_loss": 0.11834392269452412,
+   "dev_precision_3px": 69.03964854677024,
+   "w_change": 0.43420472741127014,
+   "seconds": 32.6
+  },
+  {
+   "step": 2100,
+   "train_loss": 0.10849832843678693,
+   "dev_precision_3px": 69.1349322592457,
+   "w_change": 0.4633868932723999,
+   "seconds": 37.3
+  },
+  {
+   "step": 2400,
+   "train_loss": 0.11596000156675776,
+   "dev_precision_3px": 69.08414776005935,
+   "w_change": 0.49976885318756104,
+   "seconds": 41.8
+  },
+  {
+   "step": 2700,
+   "train_loss": 0.11520076792376736,
+   "dev_precision_3px": 69.00889197892272,
+   "w_change": 0.5284289121627808,
+   "seconds": 46.3
+  },
+  {
+   "step": 3000,
+   "train_loss": 0.10561137836426497,
+   "dev_precision_3px": 69.17285667239928,
+   "w_change": 0.5517125725746155,
+   "seconds": 50.7
+  }
+ ],
+ "jax": "0.6.2"
+}

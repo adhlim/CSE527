@@ -1,0 +1,13 @@
+dataset,M,distance,all191581,subset65536,diff
+coco,8,sdc_cos,61.2,60.93,0.27
+coco,8,sdc_l2,61.11,60.79,0.32
+coco,16,sdc_cos,68.91,68.93,-0.02
+coco,16,sdc_l2,68.89,68.94,-0.05
+coco,32,sdc_cos,70.44,70.43,0.01
+coco,32,sdc_l2,70.47,70.46,0.01
+hpatches,8,sdc_cos,52.63,52.42,0.21
+hpatches,8,sdc_l2,52.86,52.64,0.22
+hpatches,16,sdc_cos,59.27,59.22,0.05
+hpatches,16,sdc_l2,59.37,59.31,0.06
+hpatches,32,sdc_cos,60.46,60.43,0.03
+hpatches,32,sdc_l2,60.5,60.45,0.05

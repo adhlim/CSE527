@@ -1,0 +1,6 @@
+threads=1 start=2026-12-05T14:28:27 battery=2
+threads=1 end=2026-12-05T14:31:05 battery=2
+threads=4 start=2026-12-05T14:31:05 battery=2
+threads=4 end=2026-12-05T14:32:06 battery=2
+threads=8 start=2026-12-05T14:32:07 battery=2
+threads=8 end=2026-12-05T14:32:56 battery=2

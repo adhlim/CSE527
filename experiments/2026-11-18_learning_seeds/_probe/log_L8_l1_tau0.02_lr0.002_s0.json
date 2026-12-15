@@ -1,0 +1,30 @@
+{
+ "tag": "L8_l1_tau0.02_lr0.002_s0",
+ "levels": 8,
+ "variant": "l1",
+ "tau": 0.02,
+ "lr": 0.002,
+ "lr_scale": 0.02,
+ "steps": 300,
+ "seed": 0,
+ "init": "quantile",
+ "best_dev": 67.51278987266141,
+ "best_step": 0,
+ "init_dev": 67.51278987266141,
+ "log": [
+  {
+   "step": 0,
+   "dev_precision_3px": 67.51278987266141,
+   "seconds": 0.0
+  },
+  {
+   "step": 300,
+   "train_loss": 0.1735220852245887,
+   "dev_precision_3px": 67.12593259100963,
+   "mean_abs_edge_shift": 0.012782009318470955,
+   "scale": 0.2785361707210541,
+   "seconds": 21.6
+  }
+ ],
+ "jax": "0.6.2"
+}

@@ -1,0 +1,38 @@
+{
+ "k=4, D=10": {
+  "product_variance_fraction": 0.0650121400341027,
+  "residual_fraction_after_k_steps": {
+   "gfr_degree2": 4.725771972564365e-06,
+   "gfr_degree1": 0.06500955073710564,
+   "pca": 0.0650095507371059
+  },
+  "gfr_first_k_directions_vs_true_latent_subspace_deg": 0.1386748746134217,
+  "degree1_vs_pca_subspace_deg": 1.7075472925031877e-06,
+  "functions_used": 22,
+  "dropped": 0
+ },
+ "k=6, D=21": {
+  "product_variance_fraction": 0.10498160620946576,
+  "residual_fraction_after_k_steps": {
+   "gfr_degree2": 1.5880363814770746e-05,
+   "gfr_degree1": 0.10496469534967759,
+   "pca": 0.10496469534967771
+  },
+  "gfr_first_k_directions_vs_true_latent_subspace_deg": 0.3352309885062871,
+  "degree1_vs_pca_subspace_deg": 1.7075472925031877e-06,
+  "functions_used": 37,
+  "dropped": 0
+ },
+ "k=8, D=36": {
+  "product_variance_fraction": 0.1416060789452869,
+  "residual_fraction_after_k_steps": {
+   "gfr_degree2": 5.933101403381333e-05,
+   "gfr_degree1": 0.14157404471052898,
+   "pca": 0.1415740447105289
+  },
+  "gfr_first_k_directions_vs_true_latent_subspace_deg": 0.5246569997184938,
+  "degree1_vs_pca_subspace_deg": 1.2074182697257333e-06,
+  "functions_used": 56,
+  "dropped": 0
+ }
+}

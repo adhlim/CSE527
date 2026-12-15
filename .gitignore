@@ -42,3 +42,11 @@ paper/report/_pg-*.png
 paper/report/fig_real_pair.jpg
 experiments/2026-12-10_cpp_cli/data/
 experiments/2026-12-10_cpp_cli/*.exe
+
+# cleanup 2026-12-15: files moved out of the project, to be deleted locally
+/_to_delete/
+# report3-review checks: native binary and large generated data
+experiments/2026-12-11_review3_checks/speed_packed4/*.exe
+experiments/2026-12-03_scale_speed/mih/*.f32
+# figure made from personal photos (same rule as fig_real_pair.jpg)
+paper/report/fig_real_pair_road.jpg

@@ -1,0 +1,102 @@
+{
+ "tag": "L8_l1_tau0.03_lr0.002_s2",
+ "levels": 8,
+ "variant": "l1",
+ "tau": 0.03,
+ "lr": 0.002,
+ "lr_scale": 0.02,
+ "steps": 3000,
+ "seed": 2,
+ "init": "quantile",
+ "best_dev": 67.51278987266141,
+ "best_step": 0,
+ "init_dev": 67.51278987266141,
+ "log": [
+  {
+   "step": 0,
+   "dev_precision_3px": 67.51278987266141,
+   "seconds": 0.0
+  },
+  {
+   "step": 300,
+   "train_loss": 0.1865720573005577,
+   "dev_precision_3px": 67.02787689352928,
+   "mean_abs_edge_shift": 0.01598207652568817,
+   "scale": 0.2611364722251892,
+   "seconds": 15.6
+  },
+  {
+   "step": 600,
+   "train_loss": 0.17843108613044023,
+   "dev_precision_3px": 67.02236873086885,
+   "mean_abs_edge_shift": 0.018094930797815323,
+   "scale": 0.28197184205055237,
+   "seconds": 27.6
+  },
+  {
+   "step": 900,
+   "train_loss": 0.17739698915431898,
+   "dev_precision_3px": 66.98089171974522,
+   "mean_abs_edge_shift": 0.019887195900082588,
+   "scale": 0.2865283787250519,
+   "seconds": 39.5
+  },
+  {
+   "step": 1200,
+   "train_loss": 0.19712762160847586,
+   "dev_precision_3px": 66.784782855199,
+   "mean_abs_edge_shift": 0.020525669679045677,
+   "scale": 0.2769322991371155,
+   "seconds": 51.3
+  },
+  {
+   "step": 1500,
+   "train_loss": 0.1878782885024945,
+   "dev_precision_3px": 66.96244831687655,
+   "mean_abs_edge_shift": 0.020557744428515434,
+   "scale": 0.2554527223110199,
+   "seconds": 63.9
+  },
+  {
+   "step": 1800,
+   "train_loss": 0.18825613498687743,
+   "dev_precision_3px": 66.95708872362341,
+   "mean_abs_edge_shift": 0.020205309614539146,
+   "scale": 0.25637203454971313,
+   "seconds": 75.8
+  },
+  {
+   "step": 2100,
+   "train_loss": 0.198342357215782,
+   "dev_precision_3px": 66.83009154936217,
+   "mean_abs_edge_shift": 0.02010802924633026,
+   "scale": 0.25327104330062866,
+   "seconds": 86.9
+  },
+  {
+   "step": 2400,
+   "train_loss": 0.1765546966716647,
+   "dev_precision_3px": 66.7845589414217,
+   "mean_abs_edge_shift": 0.019532544538378716,
+   "scale": 0.24551862478256226,
+   "seconds": 98.6
+  },
+  {
+   "step": 2700,
+   "train_loss": 0.17320862622310718,
+   "dev_precision_3px": 66.79525390477627,
+   "mean_abs_edge_shift": 0.020452290773391724,
+   "scale": 0.26870766282081604,
+   "seconds": 110.8
+  },
+  {
+   "step": 3000,
+   "train_loss": 0.20244625073547165,
+   "dev_precision_3px": 66.90225904467134,
+   "mean_abs_edge_shift": 0.0193097535520792,
+   "scale": 0.27130773663520813,
+   "seconds": 122.4
+  }
+ ],
+ "jax": "0.6.2"
+}

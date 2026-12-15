@@ -1,0 +1,3 @@
+database pool (696000, 64) queries [1000, 1000, 1000]
+exact verification passed
+N 65536 done

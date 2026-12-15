@@ -1,0 +1,5 @@
+images,db_descriptors,tiled,method,threads,db_MB,median_ms,min_ms,iqr_ms,mutual
+100,100000,0,float_cpp_fused,4,25.6,339.17,304.13,46.45,1000
+100,100000,0,byte8_L1,4,6.4,83.01,79.3,7.4,1000
+1000,1000000,0,float_cpp_fused,4,256.0,5228.08,5118.73,96.08,1000
+1000,1000000,0,byte8_L1,4,64.0,1499.79,1452.8,55.96,1000
